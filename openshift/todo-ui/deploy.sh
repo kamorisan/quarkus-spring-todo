@@ -59,7 +59,7 @@ fi
 
 # Configuration Variables
 NAMESPACE="${OPENSHIFT_NAMESPACE:-demo-apps}"
-APP_NAME="todo-ui-quarkus"
+APP_NAME="todo-ui"
 GIT_REPO="${GIT_REPO:-https://github.com/kamorisan/quarkus-spring-todo.git}"
 GIT_BRANCH="${GIT_BRANCH:-main}"
 

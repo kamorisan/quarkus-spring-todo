@@ -37,11 +37,21 @@ spec:
           value: "8080"
         - name: QUARKUS_LOG_LEVEL
           value: "INFO"
-        # H2 database in memory mode for serverless
-        - name: QUARKUS_DATASOURCE_JDBC_URL
-          value: "jdbc:h2:mem:tododb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH"
-        - name: QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION
-          value: "drop-and-create"
+        # PostgreSQL connection (serverless)
+        - name: POSTGRESQL_URL
+          value: "jdbc:postgresql://postgresql:5432/tododb"
+        - name: POSTGRESQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-secret
+              key: database-user
+        - name: POSTGRESQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-secret
+              key: database-password
+        - name: HIBERNATE_GENERATION
+          value: "update"
         # JVM options for containerized environment
         - name: JAVA_OPTIONS
           value: "-Xms128m -Xmx256m -Djava.util.logging.manager=org.jboss.logmanager.LogManager"

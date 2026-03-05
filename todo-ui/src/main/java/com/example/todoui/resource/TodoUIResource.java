@@ -26,7 +26,7 @@ public class TodoUIResource {
 
     @GET
     @Path("/{id}")
-    public Todo getTodoById(@PathParam("id") Long id) {
+    public Todo getTodoById(@PathParam("id") String id) {
         return todoClient.getTodoById(id);
     }
 
@@ -38,13 +38,13 @@ public class TodoUIResource {
 
     @PUT
     @Path("/{id}")
-    public Todo updateTodo(@PathParam("id") Long id, Todo todo) {
+    public Todo updateTodo(@PathParam("id") String id, Todo todo) {
         return todoClient.updateTodo(id, todo);
     }
 
     @DELETE
     @Path("/{id}")
-    public Response deleteTodo(@PathParam("id") Long id) {
+    public Response deleteTodo(@PathParam("id") String id) {
         todoClient.deleteTodo(id);
         return Response.status(Response.Status.NO_CONTENT).build();
     }

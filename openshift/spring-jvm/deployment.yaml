@@ -31,13 +31,21 @@ spec:
           value: "8080"
         - name: LOGGING_LEVEL_ROOT
           value: "INFO"
-        # H2 database in memory mode
-        - name: SPRING_DATASOURCE_URL
-          value: "jdbc:h2:mem:tododb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH"
-        - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
-          value: "org.h2.Driver"
-        - name: SPRING_JPA_HIBERNATE_DDL_AUTO
-          value: "create-drop"
+        # PostgreSQL connection
+        - name: POSTGRESQL_URL
+          value: "jdbc:postgresql://postgresql:5432/tododb"
+        - name: POSTGRESQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-secret
+              key: database-user
+        - name: POSTGRESQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-secret
+              key: database-password
+        - name: HIBERNATE_DDL_AUTO
+          value: "update"
         resources:
           requests:
             memory: "384Mi"

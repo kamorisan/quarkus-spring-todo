@@ -1,16 +1,16 @@
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
-  name: todo-ui-quarkus
+  name: todo-ui
   labels:
-    app: todo-ui-quarkus
-    app.kubernetes.io/name: todo-ui-quarkus
+    app: todo-ui
+    app.kubernetes.io/name: todo-ui
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: quarkus-spring-comparison
 spec:
   to:
     kind: Service
-    name: todo-ui-quarkus
+    name: todo-ui
     weight: 100
   port:
     targetPort: http

@@ -119,8 +119,8 @@ function createTodoElement(todo) {
         </div>
         ${todo.description ? `<div class="todo-description">${escapeHtml(todo.description)}</div>` : ''}
         <div class="todo-actions">
-            <button class="btn btn-edit" onclick="editTodo(${todo.id})">Edit</button>
-            <button class="btn btn-danger" onclick="deleteTodo(${todo.id})">Delete</button>
+            <button class="btn btn-edit" onclick="editTodo('${todo.id}')">Edit</button>
+            <button class="btn btn-danger" onclick="deleteTodo('${todo.id}')">Delete</button>
         </div>
     `;
 

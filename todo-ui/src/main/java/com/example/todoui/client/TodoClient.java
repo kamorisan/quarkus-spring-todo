@@ -18,16 +18,16 @@ public interface TodoClient {
 
     @GET
     @Path("/{id}")
-    Todo getTodoById(@PathParam("id") Long id);
+    Todo getTodoById(@PathParam("id") String id);
 
     @POST
     Todo createTodo(Todo todo);
 
     @PUT
     @Path("/{id}")
-    Todo updateTodo(@PathParam("id") Long id, Todo todo);
+    Todo updateTodo(@PathParam("id") String id, Todo todo);
 
     @DELETE
     @Path("/{id}")
-    void deleteTodo(@PathParam("id") Long id);
+    void deleteTodo(@PathParam("id") String id);
 }

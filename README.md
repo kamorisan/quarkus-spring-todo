@@ -15,11 +15,20 @@
 
 ## 🔧 前提条件
 
+### ローカル開発環境
+
 - **OpenJDK 21**
 - **Maven 3.8+**
 - **Docker** (Native Imageビルド用、推奨)
 - **GraalVM 21** (オプション、Dockerがない場合)
+- **PostgreSQL 12+** (推奨、デフォルトではローカルで起動)
 - curl、bc（ベンチマーク用）
+
+### OpenShift環境
+
+- **OpenShift CLI (oc)** インストール済み
+- OpenShiftクラスタへのアクセス権限
+- ストレージクラスが利用可能（PostgreSQL用PVC）
 
 ### JDKバージョン確認
 
@@ -57,12 +66,73 @@ java -version
 ├── results/               # 計測結果（CSV）
 ├── logs/                  # アプリケーションログ
 ├── README.md             # このファイル
+├── openshift/             # OpenShiftデプロイリソース ⭐
+│   ├── postgresql/        # PostgreSQLデータベース
+│   ├── quarkus-native/    # Quarkus Nativeデプロイ
+│   ├── quarkus-jvm/       # Quarkus JVMデプロイ
+│   ├── spring-jvm/        # Spring Boot JVMデプロイ
+│   ├── todo-ui/           # フロントエンドUI
+│   └── DEPLOYMENT_GUIDE.md # デプロイガイド ⭐
 └── demo_exe.md           # 詳細な実行ガイド
 ```
 
+## 🗄️ データベース構成
+
+このプロジェクトは**PostgreSQL**を使用します。
+
+### ローカル開発
+
+```bash
+# PostgreSQLをローカルで起動（Docker使用）
+docker run -d \
+  --name todo-postgres \
+  -e POSTGRES_DB=tododb \
+  -e POSTGRES_USER=todouser \
+  -e POSTGRES_PASSWORD=todopass123 \
+  -p 5432:5432 \
+  postgres:15-alpine
+```
+
+アプリケーションはデフォルトで `localhost:5432` に接続します。
+
+### OpenShift環境
+
+OpenShift環境では、専用のPostgreSQLコンテナがデプロイされます：
+
+```bash
+# PostgreSQLデプロイ（アプリより先に実行）
+cd openshift/postgresql
+./deploy.sh
+```
+
+詳細は [OpenShift Deployment Guide](openshift/DEPLOYMENT_GUIDE.md) を参照してください。
+
+### データの永続化
+
+- **ローカル**: Dockerボリュームに永続化
+- **OpenShift**: PersistentVolumeに永続化（1Gi）
+
+全アプリケーション（Quarkus Native、Quarkus JVM、Spring Boot）が同じデータベースを共有します。
+
 ## 🚀 クイックスタート
 
-### 1. ビルド
+### 1. PostgreSQLを起動
+
+```bash
+# Docker経由でPostgreSQLを起動
+docker run -d \
+  --name todo-postgres \
+  -e POSTGRES_DB=tododb \
+  -e POSTGRES_USER=todouser \
+  -e POSTGRES_PASSWORD=todopass123 \
+  -p 5432:5432 \
+  postgres:15-alpine
+
+# 起動確認
+docker ps | grep todo-postgres
+```
+
+### 2. ビルド
 
 ```bash
 # JVMモードのビルド
@@ -73,7 +143,7 @@ cd spring-todo && mvn clean package -DskipTests && cd ..
 ./build_native.sh
 ```
 
-### 2. ベンチマーク実行
+### 3. ベンチマーク実行
 
 ```bash
 # 3種類を自動で計測
@@ -259,6 +329,93 @@ Memory Savings:
 | **Quarkus Native** | **4.8 GB** | **1ノード** |
 
 → **ノード数50%削減、コスト約50%削減**
+
+## ☁️ OpenShiftへのデプロイ
+
+このプロジェクトは、OpenShift環境へのデプロイに対応しています。
+
+### 前提条件
+
+1. OpenShift CLIツール (`oc`) がインストール済み
+2. OpenShiftクラスタへログイン済み
+3. デプロイ先のnamespaceへのアクセス権限
+
+### デプロイ手順
+
+#### 1. PostgreSQLをデプロイ（最初に実行）
+
+```bash
+cd openshift/postgresql
+./deploy.sh
+
+# PostgreSQL起動を待つ
+oc wait --for=condition=ready pod -l app=postgresql --timeout=300s
+```
+
+#### 2. アプリケーションをデプロイ
+
+**Quarkus Native (Standard)**:
+```bash
+cd openshift/quarkus-native
+./deploy.sh
+```
+
+**Quarkus JVM (Standard)**:
+```bash
+cd openshift/quarkus-jvm
+./deploy.sh
+```
+
+**Spring Boot JVM (Standard)**:
+```bash
+cd openshift/spring-jvm
+./deploy.sh
+```
+
+**Serverlessデプロイ (Knative)**:
+```bash
+# 各アプリケーションディレクトリで
+./deploy.sh serverless
+```
+
+#### 3. フロントエンドUIをデプロイ
+
+```bash
+cd openshift/todo-ui
+./deploy.sh quarkus-todo-native quarkus  # バックエンドアプリ名とタイプを指定
+```
+
+### デプロイの確認
+
+```bash
+# Pod状態確認
+oc get pods
+
+# サービス確認
+oc get svc
+
+# Route（外部URL）確認
+oc get routes
+
+# ログ確認
+oc logs -l app=quarkus-todo-native
+```
+
+### アクセス
+
+デプロイ後、Route URLを取得してブラウザでアクセス：
+
+```bash
+# アプリケーションのURL
+echo "https://$(oc get route quarkus-todo-native -o jsonpath='{.spec.host}')"
+
+# UIのURL
+echo "https://$(oc get route todo-ui -o jsonpath='{.spec.host}')"
+```
+
+### 詳細ガイド
+
+OpenShiftデプロイの詳細は [DEPLOYMENT_GUIDE.md](openshift/DEPLOYMENT_GUIDE.md) を参照してください。
 
 ## 🔌 API仕様
 
