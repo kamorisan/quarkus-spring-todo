@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: todo-ui
+  name: todo-ui-quarkus
   labels:
-    app: todo-ui
-    app.kubernetes.io/name: todo-ui
+    app: todo-ui-quarkus
+    app.kubernetes.io/name: todo-ui-quarkus
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: quarkus-spring-comparison
 spec:
@@ -14,5 +14,5 @@ spec:
     targetPort: 8080
     protocol: TCP
   selector:
-    app: todo-ui
+    app: todo-ui-quarkus
   type: ClusterIP

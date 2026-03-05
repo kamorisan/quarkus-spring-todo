@@ -11,24 +11,27 @@ echo ""
 
 # Quarkus Native起動時間
 if [ -f "$SCRIPT_DIR/../logs/quarkus-native.log" ]; then
-    QUARKUS_NATIVE_READY=$(grep "APP_READY_MS" "$SCRIPT_DIR/../logs/quarkus-native.log" | tail -1 | sed 's/.*APP_READY_MS=\([0-9]*\).*/\1/')
-    if [ -n "$QUARKUS_NATIVE_READY" ] && [ "$QUARKUS_NATIVE_READY" != "" ]; then
+    QUARKUS_NATIVE_SECONDS=$(grep "started in" "$SCRIPT_DIR/../logs/quarkus-native.log" | tail -1 | sed 's/.*started in \([0-9.]*\)s.*/\1/')
+    if [ -n "$QUARKUS_NATIVE_SECONDS" ] && [ "$QUARKUS_NATIVE_SECONDS" != "" ]; then
+        QUARKUS_NATIVE_READY=$(echo "$QUARKUS_NATIVE_SECONDS * 1000" | bc | cut -d. -f1)
         echo "Quarkus Native Startup Time: ${QUARKUS_NATIVE_READY}ms"
     fi
 fi
 
 # Quarkus JVM起動時間
 if [ -f "$SCRIPT_DIR/../logs/quarkus.log" ]; then
-    QUARKUS_JVM_READY=$(grep "APP_READY_MS" "$SCRIPT_DIR/../logs/quarkus.log" | tail -1 | sed 's/.*APP_READY_MS=\([0-9]*\).*/\1/')
-    if [ -n "$QUARKUS_JVM_READY" ] && [ "$QUARKUS_JVM_READY" != "" ]; then
+    QUARKUS_JVM_SECONDS=$(grep "started in" "$SCRIPT_DIR/../logs/quarkus.log" | tail -1 | sed 's/.*started in \([0-9.]*\)s.*/\1/')
+    if [ -n "$QUARKUS_JVM_SECONDS" ] && [ "$QUARKUS_JVM_SECONDS" != "" ]; then
+        QUARKUS_JVM_READY=$(echo "$QUARKUS_JVM_SECONDS * 1000" | bc | cut -d. -f1)
         echo "Quarkus JVM Startup Time: ${QUARKUS_JVM_READY}ms"
     fi
 fi
 
 # Spring起動時間
 if [ -f "$SCRIPT_DIR/../logs/spring.log" ]; then
-    SPRING_READY=$(grep "APP_READY_MS" "$SCRIPT_DIR/../logs/spring.log" | tail -1 | sed 's/.*APP_READY_MS=\([0-9]*\).*/\1/')
-    if [ -n "$SPRING_READY" ]; then
+    SPRING_SECONDS=$(grep "Started SpringTodoApplication in" "$SCRIPT_DIR/../logs/spring.log" | tail -1 | sed 's/.*Started SpringTodoApplication in \([0-9.]*\) seconds.*/\1/')
+    if [ -n "$SPRING_SECONDS" ]; then
+        SPRING_READY=$(echo "$SPRING_SECONDS * 1000" | bc | cut -d. -f1)
         echo "Spring Boot JVM Startup Time: ${SPRING_READY}ms"
     fi
 fi

@@ -10,7 +10,12 @@ echo "========================================="
 echo ""
 
 echo "1. Health Check (Ready):"
-curl -s $SERVICE_URL/q/health/ready | jq .
+RESPONSE=$(curl -s -w "\n%{time_total}" $SERVICE_URL/q/health/ready)
+BODY=$(echo "$RESPONSE" | head -n -1)
+TIME=$(echo "$RESPONSE" | tail -1)
+TIME_MS=$(echo "$TIME * 1000" | bc | cut -d. -f1)
+echo "$BODY" | jq .
+echo "Response Time: ${TIME_MS}ms (${TIME}s)"
 echo ""
 
 echo "2. Get all todos (should be empty):"

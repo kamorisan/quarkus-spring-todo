@@ -3,6 +3,7 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+IDLE_TIME=60
 
 echo "========================================="
 echo "  Quarkus vs Spring Boot Benchmark"
@@ -117,12 +118,12 @@ if [ "$SKIP_NATIVE" = false ]; then
     sleep 2
 
     # Ready待機
-    bash "$SCRIPT_DIR/wait_ready.sh" "http://localhost:8081/health/ready"
+    bash "$SCRIPT_DIR/wait_ready.sh" "http://localhost:8081/health/ready" "$ROOT_DIR/logs/quarkus-native.log" "quarkus"
 
     # アイドル計測
     QUARKUS_NATIVE_PID=$(cat "$SCRIPT_DIR/quarkus-native.pid")
-    echo "Measuring idle metrics for 60 seconds..."
-    bash "$SCRIPT_DIR/measure_idle.sh" "$QUARKUS_NATIVE_PID" 60 "$ROOT_DIR/results/quarkus-native_idle.csv"
+    echo "Measuring idle metrics for $IDLE_TIME seconds..."
+    bash "$SCRIPT_DIR/measure_idle.sh" "$QUARKUS_NATIVE_PID" $IDLE_TIME "$ROOT_DIR/results/quarkus-native_idle.csv"
 
     # 停止
     echo "Stopping Quarkus Native..."
@@ -154,12 +155,12 @@ bash "$SCRIPT_DIR/run_quarkus.sh"
 sleep 2
 
 # Ready待機
-bash "$SCRIPT_DIR/wait_ready.sh" "http://localhost:8081/health/ready"
+bash "$SCRIPT_DIR/wait_ready.sh" "http://localhost:8081/health/ready" "$ROOT_DIR/logs/quarkus.log" "quarkus"
 
 # アイドル計測
 QUARKUS_PID=$(cat "$SCRIPT_DIR/quarkus.pid")
-echo "Measuring idle metrics for 60 seconds..."
-bash "$SCRIPT_DIR/measure_idle.sh" "$QUARKUS_PID" 60 "$ROOT_DIR/results/quarkus_idle.csv"
+echo "Measuring idle metrics for $IDLE_TIME seconds..."
+bash "$SCRIPT_DIR/measure_idle.sh" "$QUARKUS_PID" $IDLE_TIME "$ROOT_DIR/results/quarkus_idle.csv"
 
 # 停止
 echo "Stopping Quarkus JVM..."
@@ -184,12 +185,12 @@ bash "$SCRIPT_DIR/run_spring.sh"
 sleep 2
 
 # Ready待機
-bash "$SCRIPT_DIR/wait_ready.sh" "http://localhost:8082/health/ready"
+bash "$SCRIPT_DIR/wait_ready.sh" "http://localhost:8082/health/ready" "$ROOT_DIR/logs/spring.log" "spring"
 
 # アイドル計測
 SPRING_PID=$(cat "$SCRIPT_DIR/spring.pid")
-echo "Measuring idle metrics for 60 seconds..."
-bash "$SCRIPT_DIR/measure_idle.sh" "$SPRING_PID" 60 "$ROOT_DIR/results/spring_idle.csv"
+echo "Measuring idle metrics for $IDLE_TIME seconds..."
+bash "$SCRIPT_DIR/measure_idle.sh" "$SPRING_PID" $IDLE_TIME "$ROOT_DIR/results/spring_idle.csv"
 
 # 停止
 echo "Stopping Spring Boot JVM..."

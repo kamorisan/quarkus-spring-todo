@@ -5,12 +5,17 @@ SERVICE_URL=https://quarkus-todo-jvm-demo-serverless.apps.cluster-5rxv7.5rxv7.sa
 #SERVICE_URL=https://spring-todo-jvm-demo-serverless.apps.cluster-5rxv7.5rxv7.sandbox2408.opentlc.com/
 
 echo "========================================="
-echo "Testing Quarkus Native on OpenShift"
+echo "Testing Quarkus JVM on OpenShift"
 echo "========================================="
 echo ""
 
 echo "1. Health Check (Ready):"
-curl -s $SERVICE_URL/q/health/ready | jq .
+RESPONSE=$(curl -s -w "\n%{time_total}" $SERVICE_URL/q/health/ready)
+BODY=$(echo "$RESPONSE" | head -n -1)
+TIME=$(echo "$RESPONSE" | tail -1)
+TIME_MS=$(echo "$TIME * 1000" | bc | cut -d. -f1)
+echo "$BODY" | jq .
+echo "Response Time: ${TIME_MS}ms (${TIME}s)"
 echo ""
 
 echo "2. Get all todos (should be empty):"

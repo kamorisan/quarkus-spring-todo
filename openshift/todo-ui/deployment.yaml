@@ -1,10 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: todo-ui
+  name: todo-ui-quarkus
   labels:
-    app: todo-ui
-    app.kubernetes.io/name: todo-ui
+    app: todo-ui-quarkus
+    app.kubernetes.io/name: todo-ui-quarkus
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: quarkus-spring-comparison
     app.openshift.io/runtime: quarkus
@@ -12,15 +12,15 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: todo-ui
+      app: todo-ui-quarkus
   template:
     metadata:
       labels:
-        app: todo-ui
+        app: todo-ui-quarkus
         version: v1
     spec:
       containers:
-      - name: todo-ui
+      - name: todo-ui-quarkus
         image: IMAGE_PLACEHOLDER
         imagePullPolicy: Always
         ports:
