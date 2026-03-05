@@ -6,6 +6,9 @@
 
 - [前提条件](#前提条件)
 - [プロジェクト構成](#プロジェクト構成)
+- [デモ実施手順](#デモ実施手順)
+  - [ローカル環境デモ](README_demo_local.md) ⭐
+  - [OpenShiftデモ](README_demo_openshift.md) ⭐
 - [クイックスタート](#クイックスタート)
 - [3種類の実行モード](#3種類の実行モード)
 - [ビルド方法](#ビルド方法)
@@ -113,6 +116,33 @@ cd openshift/postgresql
 - **OpenShift**: PersistentVolumeに永続化（1Gi）
 
 全アプリケーション（Quarkus Native、Quarkus JVM、Spring Boot）が同じデータベースを共有します。
+
+## 📖 デモ実施手順
+
+環境に応じた詳細なデモ実施手順を用意しています：
+
+### ローカル環境でのデモ
+
+[**📘 README_demo_local.md**](README_demo_local.md)
+
+- PostgreSQL起動からベンチマーク実行までの完全な手順
+- 個別アプリケーションの起動・テスト方法
+- トラブルシューティングガイド
+- デモシナリオ例（起動時間比較、メモリ使用量比較、API互換性）
+
+**推奨**: まずローカル環境でデモを試してから、OpenShiftへデプロイしてください。
+
+### OpenShift環境でのデモ
+
+[**📗 README_demo_openshift.md**](README_demo_openshift.md)
+
+- PostgreSQLからアプリケーション、UIまでの完全デプロイ手順
+- Standard/Serverlessデプロイ両対応
+- パフォーマンス測定方法
+- スケーリングテスト
+- デモシナリオ例（基本デモ、UI含む完全デモ、Serverlessデモ）
+
+**所要時間**: 初回デプロイ約20分、デモ実施約10分
 
 ## 🚀 クイックスタート
 

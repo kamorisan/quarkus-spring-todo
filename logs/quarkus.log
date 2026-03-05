@@ -2,9 +2,9 @@ __  ____  __  _____   ___  __ ____  ______
  --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
  -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
 --\___\_\____/_/ |_/_/|_/_/|_|\____/___/   
-2026-03-02 10:35:07.216 INFO  [co.de.he.ReadinessService] Application starting...
-2026-03-02 10:35:07.266 INFO  [co.de.he.ReadinessService] APP_READY_MS=50
-2026-03-02 10:35:07.318 INFO  [io.quarkus] quarkus-todo 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.17.0) started in 1.317s. Listening on: http://0.0.0.0:8081
-2026-03-02 10:35:07.318 INFO  [io.quarkus] Profile prod activated. 
-2026-03-02 10:35:07.319 INFO  [io.quarkus] Installed features: [agroal, cdi, hibernate-orm, hibernate-validator, jdbc-h2, micrometer, narayana-jta, rest, rest-jackson, smallrye-context-propagation, smallrye-health, smallrye-openapi, swagger-ui, vertx]
-2026-03-02 10:36:08.103 INFO  [io.quarkus] quarkus-todo stopped in 0.072s
+2026-03-05 16:12:24.862 INFO  [co.de.he.ReadinessService] Application starting...
+2026-03-05 16:12:24.898 INFO  [co.de.he.ReadinessService] APP_READY_MS=36
+2026-03-05 16:12:24.938 INFO  [io.quarkus] quarkus-todo 1.0.0-SNAPSHOT on JVM (powered by Quarkus 3.17.0) started in 1.344s. Listening on: http://0.0.0.0:8081
+2026-03-05 16:12:24.938 INFO  [io.quarkus] Profile prod activated. 
+2026-03-05 16:12:24.938 INFO  [io.quarkus] Installed features: [agroal, cdi, hibernate-orm, hibernate-validator, jdbc-postgresql, micrometer, narayana-jta, rest, rest-jackson, smallrye-context-propagation, smallrye-health, smallrye-openapi, swagger-ui, vertx]
+2026-03-05 16:13:25.730 INFO  [io.quarkus] quarkus-todo stopped in 0.032s
