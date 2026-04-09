@@ -1,0 +1,149 @@
+- ruleID: "springboot-to-quarkus-web-getmapping-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @GetMapping annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.GetMapping
+  message: |-
+    Spring MVC @GetMapping annotation detected.
+
+    Replace with JAX-RS @GET annotation.
+
+    For path parameters, combine with @Path annotation.
+
+    Change from:
+     @GetMapping("/{id}")
+    to:
+     @GET
+     @Path("/{id}")
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "http-method"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-web-postmapping-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @PostMapping annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.PostMapping
+  message: |-
+    Spring MVC @PostMapping annotation detected.
+
+    Replace with JAX-RS @POST annotation.
+
+    Change from:
+     @PostMapping
+    to:
+     @POST
+
+    Note: @RequestBody annotation is not needed in JAX-RS (auto-recognized).
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "http-method"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-web-putmapping-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @PutMapping annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.PutMapping
+  message: |-
+    Spring MVC @PutMapping annotation detected.
+
+    Replace with JAX-RS @PUT annotation.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "http-method"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-web-patchmapping-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @PatchMapping annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.PatchMapping
+  message: |-
+    Spring MVC @PatchMapping annotation detected.
+
+    Replace with JAX-RS @PATCH annotation.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "http-method"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-web-deletemapping-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @DeleteMapping annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.DeleteMapping
+  message: |-
+    Spring MVC @DeleteMapping annotation detected.
+
+    Replace with JAX-RS @DELETE annotation.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "http-method"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"

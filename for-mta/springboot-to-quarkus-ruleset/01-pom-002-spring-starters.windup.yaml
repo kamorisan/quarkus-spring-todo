@@ -1,0 +1,189 @@
+- ruleID: "springboot-to-quarkus-pom-starter-web-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=pom"
+    - "filetype=xml"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 2
+  description: "Detect spring-boot-starter-web dependency in pom.xml"
+  customVariables: []
+  when:
+    builtin.xml:
+      filepaths:
+        - pom.xml
+      namespaces:
+        m: http://maven.apache.org/POM/4.0.0
+      xpath: //m:dependency[m:groupId/text() = 'org.springframework.boot' and m:artifactId/text() = 'spring-boot-starter-web']
+  message: |-
+    Spring Boot starter-web dependency detected.
+
+    Replace with Quarkus extensions:
+    - quarkus-rest (REST API with JAX-RS)
+    - quarkus-rest-jackson (JSON support)
+
+    Note: Spring MVC annotations and ResponseEntity usage must also be migrated to JAX-RS.
+
+    See comparison.md sections 1 and 7 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "pom"
+    - "web"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-pom-starter-data-jpa-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=pom"
+    - "filetype=xml"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 2
+  description: "Detect spring-boot-starter-data-jpa dependency in pom.xml"
+  customVariables: []
+  when:
+    builtin.xml:
+      filepaths:
+        - pom.xml
+      namespaces:
+        m: http://maven.apache.org/POM/4.0.0
+      xpath: //m:dependency[m:groupId/text() = 'org.springframework.boot' and m:artifactId/text() = 'spring-boot-starter-data-jpa']
+  message: |-
+    Spring Boot starter-data-jpa dependency detected.
+
+    Replace with Quarkus extensions:
+    - quarkus-hibernate-orm (Hibernate ORM/JPA)
+    - quarkus-jdbc-postgresql (or appropriate JDBC driver)
+
+    IMPORTANT: Spring Data JPA abstractions (JpaRepository, Specification, etc.) are not provided in Quarkus. You must either:
+    - Rewrite repositories using EntityManager
+    - Consider Quarkus Panache as an alternative
+
+    See comparison.md sections 1 and 5 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "pom"
+    - "data"
+    - "jpa"
+  links:
+    - title: "Quarkus Hibernate ORM Guide"
+      url: "https://quarkus.io/guides/hibernate-orm"
+    - title: "Quarkus Panache Guide"
+      url: "https://quarkus.io/guides/hibernate-orm-panache"
+
+- ruleID: "springboot-to-quarkus-pom-starter-validation-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=pom"
+    - "filetype=xml"
+  category: mandatory
+  effort: 1
+  description: "Detect spring-boot-starter-validation dependency in pom.xml"
+  customVariables: []
+  when:
+    builtin.xml:
+      filepaths:
+        - pom.xml
+      namespaces:
+        m: http://maven.apache.org/POM/4.0.0
+      xpath: //m:dependency[m:groupId/text() = 'org.springframework.boot' and m:artifactId/text() = 'spring-boot-starter-validation']
+  message: |-
+    Spring Boot starter-validation dependency detected.
+
+    Replace with:
+    - quarkus-hibernate-validator
+
+    Jakarta Bean Validation annotations (@NotNull, @NotBlank, @Size, etc.) are compatible between Spring and Quarkus and can be used as-is.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "pom"
+    - "validation"
+  links:
+    - title: "Quarkus Validation Guide"
+      url: "https://quarkus.io/guides/validation"
+
+- ruleID: "springboot-to-quarkus-pom-starter-actuator-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=pom"
+    - "filetype=xml"
+  category: mandatory
+  effort: 2
+  description: "Detect spring-boot-starter-actuator dependency in pom.xml"
+  customVariables: []
+  when:
+    builtin.xml:
+      filepaths:
+        - pom.xml
+      namespaces:
+        m: http://maven.apache.org/POM/4.0.0
+      xpath: //m:dependency[m:groupId/text() = 'org.springframework.boot' and m:artifactId/text() = 'spring-boot-starter-actuator']
+  message: |-
+    Spring Boot starter-actuator dependency detected.
+
+    Replace with Quarkus extensions:
+    - quarkus-smallrye-health (Health checks)
+    - quarkus-micrometer-registry-prometheus (Metrics)
+
+    Quarkus automatically provides these endpoints:
+    - /q/health (overall health)
+    - /q/health/live (liveness probe)
+    - /q/health/ready (readiness probe)
+    - /q/metrics (Prometheus metrics)
+
+    See comparison.md sections 1 and 9 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "pom"
+    - "actuator"
+    - "health"
+    - "metrics"
+  links:
+    - title: "Quarkus SmallRye Health Guide"
+      url: "https://quarkus.io/guides/smallrye-health"
+    - title: "Quarkus Micrometer Metrics Guide"
+      url: "https://quarkus.io/guides/micrometer"
+
+- ruleID: "springboot-to-quarkus-pom-micrometer-prometheus-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=pom"
+    - "filetype=xml"
+  category: mandatory
+  effort: 1
+  description: "Detect micrometer-registry-prometheus dependency in pom.xml"
+  customVariables: []
+  when:
+    builtin.xml:
+      filepaths:
+        - pom.xml
+      namespaces:
+        m: http://maven.apache.org/POM/4.0.0
+      xpath: //m:dependency[m:groupId/text() = 'io.micrometer' and m:artifactId/text() = 'micrometer-registry-prometheus']
+  message: |-
+    Micrometer Prometheus registry dependency detected.
+
+    Replace with:
+    - quarkus-micrometer-registry-prometheus
+
+    Metrics endpoint will be available at /q/metrics.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "pom"
+    - "metrics"
+    - "prometheus"
+  links:
+    - title: "Quarkus Micrometer Metrics Guide"
+      url: "https://quarkus.io/guides/micrometer"

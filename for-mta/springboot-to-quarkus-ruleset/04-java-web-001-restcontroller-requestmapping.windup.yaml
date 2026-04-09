@@ -1,0 +1,132 @@
+- ruleID: "springboot-to-quarkus-web-restcontroller-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 3
+  description: "Detect Spring MVC @RestController annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.RestController
+  message: |-
+    Spring MVC @RestController annotation detected.
+
+    DO NOT DELETE THIS CLASS. Migrate annotations and implementation to Quarkus JAX-RS.
+
+    Quarkus uses JAX-RS (Jakarta RESTful Web Services).
+
+    Main changes:
+    1. Class-level annotation:
+       - @RestController to @Path("/api/path")
+       - Explicitly declare @Produces(MediaType.APPLICATION_JSON) and @Consumes(MediaType.APPLICATION_JSON)
+
+    2. HTTP method annotations:
+       - @GetMapping to @GET
+       - @PostMapping to @POST
+       - @PutMapping to @PUT
+       - @PatchMapping to @PATCH
+       - @DeleteMapping to @DELETE
+
+    3. Parameter binding:
+       - @PathVariable to @PathParam
+       - @RequestParam to @QueryParam
+       - @RequestBody: no annotation needed (JAX-RS auto-recognizes)
+
+    4. Response:
+       - ResponseEntity<T> to Response or return type directly
+
+    IMPORTANT: Keep the class structure and business logic. Only replace annotations and adjust syntax.
+
+    See comparison.md section 7 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "jax-rs"
+    - "rest"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+    - title: "Jakarta RESTful Web Services Specification"
+      url: "https://jakarta.ee/specifications/restful-ws/"
+
+- ruleID: "springboot-to-quarkus-web-controller-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 3
+  description: "Detect Spring MVC @Controller annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.stereotype.Controller
+  message: |-
+    Spring MVC @Controller annotation detected.
+
+    DO NOT DELETE THIS CLASS. Migrate to Quarkus.
+
+    For REST APIs, migrate to @Path (same approach as @RestController).
+
+    For traditional Controllers returning view templates, consider migrating to Quarkus Qute or Renarde template engines.
+
+    IMPORTANT: Keep the class structure and business logic. Only replace annotations and adjust implementation.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "controller"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+    - title: "Quarkus Qute Templating Engine"
+      url: "https://quarkus.io/guides/qute"
+
+- ruleID: "springboot-to-quarkus-web-requestmapping-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 2
+  description: "Detect Spring MVC @RequestMapping annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.RequestMapping
+  message: |-
+    Spring MVC @RequestMapping annotation detected.
+
+    Replace with JAX-RS @Path annotation.
+
+    Change from:
+     @RestController
+     @RequestMapping("/api/todos")
+    to:
+     @Path("/api/todos")
+     @Produces(MediaType.APPLICATION_JSON)
+     @Consumes(MediaType.APPLICATION_JSON)
+
+    For method-level @RequestMapping(method = RequestMethod.GET), use @GET instead.
+
+    See comparison.md section 7 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "jax-rs"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"

@@ -1,0 +1,157 @@
+- ruleID: "springboot-to-quarkus-web-pathvariable-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @PathVariable annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.PathVariable
+  message: |-
+    Spring MVC @PathVariable annotation detected.
+
+    Replace with JAX-RS @PathParam annotation.
+
+    Change from:
+     @PathVariable UUID id
+    to:
+     @PathParam("id") UUID id
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "parameter-binding"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-web-requestparam-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @RequestParam annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.RequestParam
+  message: |-
+    Spring MVC @RequestParam annotation detected.
+
+    Replace with JAX-RS @QueryParam annotation.
+
+    Change from:
+     @RequestParam(required = false) Boolean completed
+     @RequestParam(defaultValue = "0") int page
+    to:
+     @QueryParam("completed") Boolean completed
+     @QueryParam("page") @DefaultValue("0") int page
+
+    Notes:
+    - required = false is default in JAX-RS
+    - Use @DefaultValue for default values
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "parameter-binding"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-web-requestbody-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @RequestBody annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.RequestBody
+  message: |-
+    Spring MVC @RequestBody annotation detected.
+
+    In Quarkus JAX-RS, request body annotation is not needed.
+
+    Change from:
+     @RequestBody CreateTodoRequest request
+    to:
+     CreateTodoRequest request
+
+    Note: @Valid annotation can still be used as-is.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "parameter-binding"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-web-requestheader-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @RequestHeader annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.RequestHeader
+  message: |-
+    Spring MVC @RequestHeader annotation detected.
+
+    Replace with JAX-RS @HeaderParam annotation.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "parameter-binding"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-web-cookievalue-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring MVC @CookieValue annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.web.bind.annotation.CookieValue
+  message: |-
+    Spring MVC @CookieValue annotation detected.
+
+    Replace with JAX-RS @CookieParam annotation.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "parameter-binding"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"

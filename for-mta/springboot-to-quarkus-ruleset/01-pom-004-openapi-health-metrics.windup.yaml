@@ -1,0 +1,48 @@
+- ruleID: "springboot-to-quarkus-pom-springdoc-openapi-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=pom"
+    - "filetype=xml"
+  category: mandatory
+  effort: 2
+  description: "Detect springdoc-openapi dependency in pom.xml"
+  customVariables: []
+  when:
+    or:
+      - builtin.xml:
+          filepaths:
+            - pom.xml
+          namespaces:
+            m: http://maven.apache.org/POM/4.0.0
+          xpath: //m:dependency[m:groupId/text() = 'org.springdoc' and m:artifactId/text() = 'springdoc-openapi-starter-webmvc-ui']
+      - builtin.xml:
+          filepaths:
+            - pom.xml
+          namespaces:
+            m: http://maven.apache.org/POM/4.0.0
+          xpath: //m:dependency[m:groupId/text() = 'org.springdoc' and m:artifactId/text() = 'springdoc-openapi-ui']
+  message: |-
+    Springdoc OpenAPI dependency detected.
+
+    Replace with:
+    - quarkus-smallrye-openapi
+
+    Quarkus automatically provides these endpoints:
+    - /q/openapi (OpenAPI schema in JSON/YAML)
+    - /q/swagger-ui (Swagger UI)
+
+    OpenAPI annotations must migrate to MicroProfile OpenAPI:
+    - Package: io.swagger.v3.oas.annotations.* to org.eclipse.microprofile.openapi.annotations.*
+    - Annotation names are similar (@Operation, @Tag, @Schema, etc.)
+
+    See comparison.md section 1 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "pom"
+    - "openapi"
+    - "swagger"
+  links:
+    - title: "Quarkus OpenAPI Guide"
+      url: "https://quarkus.io/guides/openapi-swaggerui"

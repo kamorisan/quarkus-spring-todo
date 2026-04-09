@@ -1,0 +1,100 @@
+- ruleID: "springboot-to-quarkus-config-jpa-hibernate-ddl-auto-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring JPA hibernate.ddl-auto property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: spring.jpa.hibernate.ddl-auto
+  message: |-
+    Spring Boot JPA hibernate.ddl-auto property detected.
+
+    Change from:
+     spring.jpa.hibernate.ddl-auto=update
+    to:
+     quarkus.hibernate-orm.database.generation=update
+
+    Value mapping:
+    - none to none
+    - validate to validate
+    - update to update
+    - create to create
+    - create-drop to drop-and-create
+
+    See comparison.md section 2 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "jpa"
+    - "hibernate"
+  links:
+    - title: "Quarkus Hibernate ORM Guide"
+      url: "https://quarkus.io/guides/hibernate-orm"
+
+- ruleID: "springboot-to-quarkus-config-jpa-show-sql-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring JPA show-sql property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: spring.jpa.show-sql
+  message: |-
+    Spring Boot JPA show-sql property detected.
+
+    Change from:
+     spring.jpa.show-sql=true
+    to:
+     quarkus.hibernate-orm.log.sql=true
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "jpa"
+  links:
+    - title: "Quarkus Hibernate ORM Guide"
+      url: "https://quarkus.io/guides/hibernate-orm"
+
+- ruleID: "springboot-to-quarkus-config-jpa-naming-strategy-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring JPA naming strategy property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: spring.jpa.hibernate.naming.physical-strategy
+  message: |-
+    Spring Boot JPA naming strategy property detected.
+
+    Change from:
+     spring.jpa.hibernate.naming.physical-strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+    to:
+     quarkus.hibernate-orm.physical-naming-strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "jpa"
+    - "naming"
+  links:
+    - title: "Quarkus Hibernate ORM Guide"
+      url: "https://quarkus.io/guides/hibernate-orm"

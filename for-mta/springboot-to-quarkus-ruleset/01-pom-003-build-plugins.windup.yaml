@@ -1,0 +1,60 @@
+- ruleID: "springboot-to-quarkus-pom-spring-boot-plugin-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=pom"
+    - "filetype=xml"
+  category: mandatory
+  effort: 2
+  description: "Detect spring-boot-maven-plugin in pom.xml"
+  customVariables: []
+  when:
+    builtin.xml:
+      filepaths:
+        - pom.xml
+      namespaces:
+        m: http://maven.apache.org/POM/4.0.0
+      xpath: //m:plugin[m:groupId/text() = 'org.springframework.boot' and m:artifactId/text() = 'spring-boot-maven-plugin']
+  message: |-
+    Spring Boot Maven plugin detected.
+
+    Replace with quarkus-maven-plugin:
+    - groupId: io.quarkus.platform
+    - artifactId: quarkus-maven-plugin
+    - version: use quarkus.platform.version property
+    - extensions: true (must be properly closed XML element)
+    - executions with goals: build, generate-code, generate-code-tests
+
+    XML structure for quarkus-maven-plugin:
+      <extensions>true</extensions>
+      <executions>
+        <execution>
+          <goals>
+            <goal>build</goal>
+            <goal>generate-code</goal>
+            <goal>generate-code-tests</goal>
+          </goals>
+        </execution>
+      </executions>
+
+    Also add maven-compiler-plugin:
+    - version: 3.13.0
+    - configuration with parameters: true (as direct boolean value, not nested element)
+
+    XML structure for maven-compiler-plugin:
+      <configuration>
+        <parameters>true</parameters>
+      </configuration>
+
+    IMPORTANT: All XML elements must be properly closed. Do not create malformed XML like <extensions>true> without closing tag.
+
+    See comparison.md section 1 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "pom"
+    - "plugin"
+    - "build"
+  links:
+    - title: "Quarkus - Building applications with Maven Guide"
+      url: "https://quarkus.io/guides/maven-tooling"

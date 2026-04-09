@@ -1,0 +1,7 @@
+name: "springboot-to-quarkus"
+description: "Custom MTA ruleset for analyzing migration from Spring Boot to Quarkus based on comparison analysis"
+labels:
+  - "konveyor.io/source=springboot"
+  - "konveyor.io/target=quarkus"
+  - "migration-scope=application"
+  - "migration-family=springboot-to-quarkus"

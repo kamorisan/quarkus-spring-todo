@@ -1,0 +1,60 @@
+- ruleID: "springboot-to-quarkus-config-server-port-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: mandatory
+  effort: 1
+  description: "Detect server.port property in application.properties"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: server.port
+  message: |-
+    Spring Boot server.port property detected.
+
+    Change from:
+     server.port=8082
+    to:
+     quarkus.http.port=8081
+
+    See comparison.md section 2 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "http"
+  links:
+    - title: "Quarkus HTTP Reference"
+      url: "https://quarkus.io/guides/http-reference"
+
+- ruleID: "springboot-to-quarkus-config-application-name-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: optional
+  effort: 1
+  description: "Detect spring.application.name property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: spring.application.name
+  message: |-
+    Spring Boot spring.application.name property detected.
+
+    Change from:
+     spring.application.name=my-app
+    to:
+     quarkus.application.name=my-app
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+  links:
+    - title: "Quarkus Configuration Reference"
+      url: "https://quarkus.io/guides/config-reference"

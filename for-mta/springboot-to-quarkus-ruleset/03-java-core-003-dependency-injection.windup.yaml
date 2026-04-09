@@ -1,0 +1,109 @@
+- ruleID: "springboot-to-quarkus-java-autowired-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect Spring @Autowired annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.beans.factory.annotation.Autowired
+  message: |-
+    Spring @Autowired annotation detected.
+
+    Replace with CDI @Inject:
+     Change import from:
+      org.springframework.beans.factory.annotation.Autowired
+     to:
+      jakarta.inject.Inject
+
+    Injection style:
+    - Spring: constructor injection recommended
+    - Quarkus: field injection common and more concise
+
+    See comparison.md section 6 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "di"
+    - "injection"
+  links:
+    - title: "Quarkus CDI Reference"
+      url: "https://quarkus.io/guides/cdi-reference"
+
+- ruleID: "springboot-to-quarkus-java-value-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring @Value annotation for property injection"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.beans.factory.annotation.Value
+  message: |-
+    Spring @Value annotation detected.
+
+    Replace with MicroProfile Config @ConfigProperty:
+     Change from:
+      @Value("${app.name}")
+     to:
+      @ConfigProperty(name = "app.name")
+
+    Import:
+     org.eclipse.microprofile.config.inject.ConfigProperty
+
+    Default values:
+     Spring: @Value("${app.timeout:30}")
+     Quarkus: @ConfigProperty(name = "app.timeout", defaultValue = "30")
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "property"
+  links:
+    - title: "Quarkus Configuration Guide"
+      url: "https://quarkus.io/guides/config-reference"
+
+- ruleID: "springboot-to-quarkus-java-qualifier-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect Spring @Qualifier annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.beans.factory.annotation.Qualifier
+  message: |-
+    Spring @Qualifier annotation detected.
+
+    Replace with CDI @Named:
+     Change import from:
+      org.springframework.beans.factory.annotation.Qualifier
+     to:
+      jakarta.inject.Named
+
+    Usage:
+     Spring: @Qualifier("primaryDataSource")
+     Quarkus: @Named("primaryDataSource")
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "di"
+    - "qualifier"
+  links:
+    - title: "Quarkus CDI Reference"
+      url: "https://quarkus.io/guides/cdi-reference"

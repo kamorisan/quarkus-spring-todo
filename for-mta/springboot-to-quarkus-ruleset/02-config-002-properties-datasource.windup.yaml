@@ -1,0 +1,41 @@
+- ruleID: "springboot-to-quarkus-config-datasource-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 2
+  description: "Detect Spring datasource configuration in application.properties"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: spring.datasource
+  message: |-
+    Spring Boot datasource configuration detected.
+
+    Main changes:
+    1. spring.datasource.url to quarkus.datasource.jdbc.url
+    2. spring.datasource.username to quarkus.datasource.username
+    3. spring.datasource.password to quarkus.datasource.password
+    4. Add quarkus.datasource.db-kind (e.g., postgresql, mysql, h2)
+    5. driver-class-name is not needed (auto-inferred from db-kind)
+
+    Example:
+     Spring: spring.datasource.url=jdbc:postgresql://localhost:5432/tododb
+     Quarkus: quarkus.datasource.db-kind=postgresql
+              quarkus.datasource.jdbc.url=jdbc:postgresql://localhost:5432/tododb
+
+    Also ensure the JDBC driver dependency is added (e.g., quarkus-jdbc-postgresql).
+
+    See comparison.md section 2 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "datasource"
+  links:
+    - title: "Quarkus Datasources Guide"
+      url: "https://quarkus.io/guides/datasource"

@@ -1,0 +1,131 @@
+- ruleID: "springboot-to-quarkus-config-management-endpoints-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: potential
+  effort: 2
+  description: "Detect Spring Boot Actuator management.endpoints property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: management.endpoints
+  message: |-
+    Spring Boot Actuator management.endpoints property detected.
+
+    In Quarkus, add quarkus-smallrye-health dependency to automatically enable health endpoints:
+    - /q/health (overall health)
+    - /q/health/live (liveness probe)
+    - /q/health/ready (readiness probe)
+
+    Spring Actuator configuration is typically not needed.
+    For custom health checks, implement MicroProfile Health HealthCheck interface.
+
+    See comparison.md sections 2 and 9 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "actuator"
+    - "health"
+  links:
+    - title: "Quarkus SmallRye Health Guide"
+      url: "https://quarkus.io/guides/smallrye-health"
+
+- ruleID: "springboot-to-quarkus-config-management-metrics-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring Boot Actuator management.metrics property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: management.metrics
+  message: |-
+    Spring Boot Actuator management.metrics property detected.
+
+    Change from:
+     management.metrics.export.prometheus.enabled=true
+    to:
+     quarkus.micrometer.export.prometheus.enabled=true
+     quarkus.micrometer.export.prometheus.path=/q/metrics
+
+    Metrics endpoint will be available at /q/metrics.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "metrics"
+  links:
+    - title: "Quarkus Micrometer Metrics Guide"
+      url: "https://quarkus.io/guides/micrometer"
+
+- ruleID: "springboot-to-quarkus-config-springdoc-api-docs-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: mandatory
+  effort: 1
+  description: "Detect Springdoc API docs path property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: springdoc.api-docs.path
+  message: |-
+    Springdoc api-docs.path property detected.
+
+    Change from:
+     springdoc.api-docs.path=/openapi
+    to:
+     quarkus.smallrye-openapi.path=/openapi
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "openapi"
+  links:
+    - title: "Quarkus OpenAPI Guide"
+      url: "https://quarkus.io/guides/openapi-swaggerui"
+
+- ruleID: "springboot-to-quarkus-config-springdoc-swagger-ui-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: mandatory
+  effort: 1
+  description: "Detect Springdoc Swagger UI path property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: springdoc.swagger-ui.path
+  message: |-
+    Springdoc swagger-ui.path property detected.
+
+    Change from:
+     springdoc.swagger-ui.path=/swagger-ui
+    to:
+     quarkus.swagger-ui.path=/swagger-ui
+
+    Note: In Quarkus, Swagger UI is enabled only in dev mode by default.
+    To enable in production, add: quarkus.swagger-ui.always-include=true
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "swagger"
+  links:
+    - title: "Quarkus OpenAPI Guide"
+      url: "https://quarkus.io/guides/openapi-swaggerui"

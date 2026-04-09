@@ -1,0 +1,68 @@
+- ruleID: "springboot-to-quarkus-java-transactional-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring @Transactional annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.transaction.annotation.Transactional
+  message: |-
+    Replace Spring @Transactional with Jakarta Transactions @Transactional.
+
+    Change the import from:
+     org.springframework.transaction.annotation.Transactional
+    to:
+     jakarta.transaction.Transactional
+
+    Note: propagation attributes have different syntax in Jakarta Transactions.
+    Spring: @Transactional(propagation = Propagation.REQUIRES_NEW)
+    Quarkus: @Transactional(Transactional.TxType.REQUIRES_NEW)
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "transaction"
+  links:
+    - title: "Quarkus Transaction Guide"
+      url: "https://quarkus.io/guides/transaction"
+
+- ruleID: "springboot-to-quarkus-java-persistencecontext-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect JPA @PersistenceContext annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: jakarta.persistence.PersistenceContext
+  message: |-
+    Replace @PersistenceContext with CDI @Inject for EntityManager injection.
+
+    In Quarkus, it is recommended to use CDI @Inject instead of @PersistenceContext for consistency.
+
+    Change from:
+     @PersistenceContext
+     private EntityManager em;
+    to:
+     @Inject
+     EntityManager em;
+
+    Note: @PersistenceContext still works in Quarkus, but @Inject is the recommended approach.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "jpa"
+    - "entitymanager"
+  links:
+    - title: "Quarkus Hibernate ORM Guide"
+      url: "https://quarkus.io/guides/hibernate-orm"

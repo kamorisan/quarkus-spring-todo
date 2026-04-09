@@ -1,0 +1,145 @@
+- ruleID: "springboot-to-quarkus-data-specification-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=data"
+    - "filetype=java"
+    - "migration-rule-severity=high"
+  category: potential
+  effort: 5
+  description: "Detect Spring Data JPA Specification usage"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: org.springframework.data.jpa.domain.Specification
+  message: |-
+    Spring Data JPA Specification usage detected.
+
+    Quarkus uses JPA Criteria API directly for dynamic queries.
+
+    Migration approach:
+    1. Replace Specification with CriteriaBuilder and CriteriaQuery
+    2. Implement dynamic query logic with Predicate combinations in EntityManager-based repository
+    3. Build Predicate list with conditional logic instead of method chaining
+
+    Change from:
+     Specification<Todo> spec = Specification.where(null);
+     spec = spec.and((root, query, cb) -> cb.equal(root.get("completed"), completed));
+    to:
+     CriteriaBuilder cb = em.getCriteriaBuilder();
+     CriteriaQuery<Todo> cq = cb.createQuery(Todo.class);
+     Root<Todo> root = cq.from(Todo.class);
+     List<Predicate> predicates = new ArrayList<>();
+     predicates.add(cb.equal(root.get("completed"), completed));
+     cq.where(predicates.toArray(new Predicate[0]));
+
+    See comparison.md section 5 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "data"
+    - "specification"
+    - "criteria"
+  links:
+    - title: "Jakarta Persistence Criteria API"
+      url: "https://jakarta.ee/specifications/persistence/3.0/jakarta-persistence-spec-3.0.html#a6806"
+
+- ruleID: "springboot-to-quarkus-data-pageable-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=data"
+    - "filetype=java"
+    - "migration-rule-severity=medium"
+  category: potential
+  effort: 3
+  description: "Detect Spring Data Pageable usage"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: org.springframework.data.domain.Pageable
+  message: |-
+    Spring Data Pageable usage detected.
+
+    Quarkus uses JPA Query's setFirstResult and setMaxResults for pagination.
+
+    Change from:
+     Pageable pageable = PageRequest.of(page, size, sort);
+     repository.findAll(spec, pageable);
+    to:
+     em.createQuery(cq)
+       .setFirstResult(page * size)
+       .setMaxResults(size)
+       .getResultList();
+
+    See comparison.md section 5 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "data"
+    - "paging"
+  links:
+    - title: "Quarkus Hibernate ORM Guide"
+      url: "https://quarkus.io/guides/hibernate-orm"
+
+- ruleID: "springboot-to-quarkus-data-sort-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=data"
+    - "filetype=java"
+    - "migration-rule-severity=medium"
+  category: potential
+  effort: 3
+  description: "Detect Spring Data Sort usage"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: org.springframework.data.domain.Sort
+  message: |-
+    Spring Data Sort usage detected.
+
+    Quarkus uses JPA Criteria API's CriteriaQuery.orderBy for sorting.
+
+    Change from:
+     Sort sort = Sort.by(Sort.Direction.DESC, "updatedAt");
+    to:
+     cq.orderBy(cb.desc(root.get("updatedAt")));
+     or
+     cq.orderBy(cb.asc(root.get("updatedAt")));
+
+    See comparison.md section 5 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "data"
+    - "sorting"
+  links:
+    - title: "Jakarta Persistence Criteria API"
+      url: "https://jakarta.ee/specifications/persistence/3.0/jakarta-persistence-spec-3.0.html#a6806"
+
+- ruleID: "springboot-to-quarkus-data-page-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=data"
+    - "filetype=java"
+    - "migration-rule-severity=low"
+  category: potential
+  effort: 2
+  description: "Detect Spring Data Page usage"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: org.springframework.data.domain.Page
+  message: |-
+    Spring Data Page type usage detected.
+
+    Quarkus typically returns List directly or uses a custom pagination DTO.
+
+    If Page metadata (getTotalElements, getTotalPages) is needed, execute a separate COUNT query and combine results in a custom DTO.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "data"
+    - "paging"

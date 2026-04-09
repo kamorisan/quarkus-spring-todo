@@ -1,0 +1,68 @@
+- ruleID: "springboot-to-quarkus-config-logging-level-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: mandatory
+  effort: 1
+  description: "Detect Spring logging.level property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: logging.level
+  message: |-
+    Spring Boot logging.level property detected.
+
+    Change from:
+     logging.level.root=INFO
+     logging.level.org.springframework=DEBUG
+    to:
+     quarkus.log.level=INFO
+     quarkus.log.category."org.springframework".level=DEBUG
+
+    See comparison.md section 2 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "logging"
+  links:
+    - title: "Quarkus Logging Guide"
+      url: "https://quarkus.io/guides/logging"
+
+- ruleID: "springboot-to-quarkus-config-logging-pattern-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=config"
+    - "filetype=properties"
+  category: optional
+  effort: 2
+  description: "Detect Spring logging.pattern property"
+  customVariables: []
+  when:
+    builtin.filecontent:
+      filePattern: application.*\.(properties|yml|yaml)
+      pattern: logging.pattern.console
+  message: |-
+    Spring Boot logging.pattern.console property detected.
+
+    Change from:
+     logging.pattern.console
+    to:
+     quarkus.log.console.format
+
+    Note: Format syntax differs slightly:
+    - %level to %p (priority)
+    - %logger to %c (category)
+    - %msg to %s (message)
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "config"
+    - "logging"
+  links:
+    - title: "Quarkus Logging Guide"
+      url: "https://quarkus.io/guides/logging"

@@ -1,0 +1,65 @@
+- ruleID: "springboot-to-quarkus-pom-parent-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=pom"
+    - "filetype=xml"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 2
+  description: "Detect Spring Boot parent POM in pom.xml"
+  customVariables: []
+  when:
+    or:
+      - builtin.xml:
+          filepaths:
+            - pom.xml
+          namespaces:
+            m: http://maven.apache.org/POM/4.0.0
+          xpath: /m:project/m:parent[m:groupId/text() = 'org.springframework.boot' and m:artifactId/text() = 'spring-boot-starter-parent']
+      - builtin.xml:
+          filepaths:
+            - pom.xml
+          namespaces:
+            m: http://maven.apache.org/POM/4.0.0
+          xpath: /m:project/m:parent[m:groupId/text() = 'org.springframework.boot' and m:artifactId/text() = 'spring-boot-parent']
+  message: |-
+    Spring Boot parent POM detected.
+
+    Quarkus does not use a parent POM. Instead, import the Quarkus BOM in the dependencyManagement section.
+
+    Steps:
+    1. Remove the parent section entirely
+    2. Add dependencyManagement section with Quarkus BOM
+    3. Add required properties
+
+    XML structure to add:
+      <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <quarkus.platform.version>3.17.0</quarkus.platform.version>
+      </properties>
+
+      <dependencyManagement>
+        <dependencies>
+          <dependency>
+            <groupId>io.quarkus.platform</groupId>
+            <artifactId>quarkus-bom</artifactId>
+            <version>${quarkus.platform.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+          </dependency>
+        </dependencies>
+      </dependencyManagement>
+
+    IMPORTANT: All XML elements must be properly closed and well-formed.
+
+    See comparison.md section 1 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "pom"
+    - "bom"
+  links:
+    - title: "Quarkus - Building applications with Maven Guide"
+      url: "https://quarkus.io/guides/maven-tooling"

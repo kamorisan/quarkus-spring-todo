@@ -1,0 +1,153 @@
+- ruleID: "springboot-to-quarkus-java-service-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect Spring @Service annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.stereotype.Service
+  message: |-
+    Spring @Service annotation detected.
+
+    DO NOT DELETE THIS CLASS. Replace annotation only.
+
+    Replace with CDI @ApplicationScoped:
+     Change import from:
+      org.springframework.stereotype.Service
+     to:
+      jakarta.enterprise.context.ApplicationScoped
+
+    IMPORTANT: Keep all business logic and methods unchanged.
+
+    See comparison.md section 6 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "stereotype"
+    - "service"
+  links:
+    - title: "Quarkus CDI Reference"
+      url: "https://quarkus.io/guides/cdi-reference"
+
+- ruleID: "springboot-to-quarkus-java-repository-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect Spring @Repository annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.stereotype.Repository
+  message: |-
+    Spring @Repository annotation detected.
+
+    DO NOT DELETE THIS CLASS. Replace annotation and possibly refactor implementation.
+
+    Replace with CDI @ApplicationScoped:
+     Change import from:
+      org.springframework.stereotype.Repository
+     to:
+      jakarta.enterprise.context.ApplicationScoped
+
+    Note: If using Spring Data JPA JpaRepository, additional changes are needed to convert from interface to class implementation.
+
+    IMPORTANT: Keep all business logic. Only change annotations and implementation approach if using JpaRepository.
+
+    See comparison.md section 5 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "stereotype"
+    - "repository"
+  links:
+    - title: "Quarkus CDI Reference"
+      url: "https://quarkus.io/guides/cdi-reference"
+
+- ruleID: "springboot-to-quarkus-java-component-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect Spring @Component annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.stereotype.Component
+  message: |-
+    Spring @Component annotation detected.
+
+    DO NOT DELETE THIS CLASS. Replace annotation only.
+
+    Replace with CDI @ApplicationScoped:
+     Change import from:
+      org.springframework.stereotype.Component
+     to:
+      jakarta.enterprise.context.ApplicationScoped
+
+    CDI scope options:
+    - @ApplicationScoped: one instance per application (equivalent to Spring singleton)
+    - @RequestScoped: one instance per HTTP request
+    - @Dependent: new instance each time (equivalent to Spring prototype)
+
+    IMPORTANT: Keep all business logic and methods unchanged.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "stereotype"
+    - "component"
+  links:
+    - title: "Quarkus CDI Reference"
+      url: "https://quarkus.io/guides/cdi-reference"
+
+- ruleID: "springboot-to-quarkus-java-configuration-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: potential
+  effort: 2
+  description: "Detect Spring @Configuration annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.context.annotation.Configuration
+  message: |-
+    Spring @Configuration annotation detected.
+
+    DO NOT DELETE THIS CLASS. Migrate bean definitions to Quarkus CDI.
+
+    For bean definitions in Quarkus, use:
+    1. @ApplicationScoped with @Produces on bean production methods
+    2. CDI producer pattern
+
+    Change from:
+     @Configuration with @Bean methods
+    to:
+     @ApplicationScoped with @Produces methods
+
+    IMPORTANT: Keep all @Bean methods as @Produces methods. Do not remove bean definitions.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "configuration"
+    - "bean"
+  links:
+    - title: "Quarkus CDI Reference"
+      url: "https://quarkus.io/guides/cdi-reference"

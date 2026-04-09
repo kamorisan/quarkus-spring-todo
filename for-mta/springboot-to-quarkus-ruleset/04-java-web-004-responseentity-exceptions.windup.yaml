@@ -1,0 +1,112 @@
+- ruleID: "springboot-to-quarkus-web-responseentity-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+    - "migration-rule-severity=medium"
+  category: potential
+  effort: 2
+  description: "Detect Spring ResponseEntity usage"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: org.springframework.http.ResponseEntity
+  message: |-
+    Spring ResponseEntity usage detected.
+
+    Quarkus uses JAX-RS Response or returns the type directly.
+
+    Two patterns:
+    1. Return type directly (for 200 OK):
+       Change from: return ResponseEntity.ok(data);
+       to: return data;
+
+    2. Use Response (for custom status codes):
+       Change from: ResponseEntity.status(HttpStatus.CREATED).body(data)
+       to: Response.status(Response.Status.CREATED).entity(data).build()
+
+    Status code mapping:
+    - ResponseEntity.ok(data) to return data; or Response.ok(data).build()
+    - ResponseEntity.noContent().build() to Response.noContent().build()
+
+    See comparison.md section 7 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "response"
+  links:
+    - title: "Quarkus REST Guide"
+      url: "https://quarkus.io/guides/rest"
+
+- ruleID: "springboot-to-quarkus-web-httpstatus-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect Spring HttpStatus enum usage"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: org.springframework.http.HttpStatus
+  message: |-
+    Spring HttpStatus enum usage detected.
+
+    Replace with JAX-RS Response.Status.
+
+    Mapping:
+    - HttpStatus.OK to Response.Status.OK
+    - HttpStatus.CREATED to Response.Status.CREATED
+    - HttpStatus.NO_CONTENT to Response.Status.NO_CONTENT
+    - HttpStatus.NOT_FOUND to Response.Status.NOT_FOUND
+    - HttpStatus.BAD_REQUEST to Response.Status.BAD_REQUEST
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "web"
+    - "http-status"
+  links:
+    - title: "Jakarta RESTful Web Services - Response.Status"
+      url: "https://jakarta.ee/specifications/restful-ws/3.1/apidocs/jakarta.ws.rs/jakarta/ws/rs/core/response.status"
+
+- ruleID: "springboot-to-quarkus-web-entitynotfoundexception-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=web"
+    - "filetype=java"
+  category: potential
+  effort: 1
+  description: "Detect Spring/JPA EntityNotFoundException usage in web layer"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: jakarta.persistence.EntityNotFoundException
+  message: |-
+    jakarta.persistence.EntityNotFoundException usage detected.
+
+    In Quarkus JAX-RS, consider using HTTP-mapped exception classes:
+    - jakarta.ws.rs.NotFoundException (404 Not Found)
+    - jakarta.ws.rs.BadRequestException (400 Bad Request)
+    - jakarta.ws.rs.WebApplicationException (custom status code)
+
+    JAX-RS exceptions are automatically mapped to HTTP responses.
+
+    Change from:
+     throw new EntityNotFoundException("Todo not found");
+    to:
+     throw new NotFoundException("Todo not found");
+
+    See comparison.md section 6 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "exception"
+    - "web"
+  links:
+    - title: "Jakarta RESTful Web Services - Exception Handling"
+      url: "https://jakarta.ee/specifications/restful-ws/3.1/jakarta-restful-ws-spec-3.1#exception"

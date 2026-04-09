@@ -1,0 +1,110 @@
+- ruleID: "springboot-to-quarkus-health-eventlistener-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=health"
+    - "filetype=java"
+  category: potential
+  effort: 2
+  description: "Detect Spring @EventListener annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.context.event.EventListener
+  message: |-
+    Spring @EventListener annotation detected.
+
+    Quarkus uses CDI Observer pattern.
+
+    Change from:
+     @EventListener(ApplicationReadyEvent.class)
+     public void onApplicationReady() { ... }
+    to:
+     void onStart(@Observes StartupEvent ev) { ... }
+
+    Event mapping:
+    - ApplicationReadyEvent to StartupEvent
+    - ContextRefreshedEvent to StartupEvent
+    - ApplicationFailedEvent: no direct equivalent in Quarkus
+
+    See comparison.md section 9 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "event"
+    - "lifecycle"
+  links:
+    - title: "Quarkus Application Lifecycle"
+      url: "https://quarkus.io/guides/lifecycle"
+
+- ruleID: "springboot-to-quarkus-health-applicationreadyevent-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=health"
+    - "filetype=java"
+  category: potential
+  effort: 2
+  description: "Detect Spring Boot ApplicationReadyEvent usage"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: org.springframework.boot.context.event.ApplicationReadyEvent
+  message: |-
+    Spring Boot ApplicationReadyEvent usage detected.
+
+    Replace with:
+     io.quarkus.runtime.StartupEvent
+
+    See comparison.md section 9 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "event"
+    - "startup"
+  links:
+    - title: "Quarkus Application Lifecycle"
+      url: "https://quarkus.io/guides/lifecycle"
+
+- ruleID: "springboot-to-quarkus-health-slf4j-logger-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=health"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect SLF4J Logger usage"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: org.slf4j.Logger
+  message: |-
+    SLF4J Logger usage detected.
+
+    Quarkus recommends JBoss Logging, but SLF4J can still be used as-is.
+
+    To migrate to JBoss Logging:
+     Change from:
+      import org.slf4j.Logger;
+      import org.slf4j.LoggerFactory;
+      Logger LOG = LoggerFactory.getLogger(MyClass.class);
+      LOG.info("Message: {}", value);
+     to:
+      import org.jboss.logging.Logger;
+      Logger LOG = Logger.getLogger(MyClass.class);
+      LOG.infof("Message: %s", value);
+
+    Logging method differences:
+    - SLF4J: LOG.info("Message: {}", value) with {} placeholder
+    - JBoss Logging: LOG.infof("Message: %s", value) with C-style format
+
+    See comparison.md section 9 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "logging"
+  links:
+    - title: "Quarkus Logging Guide"
+      url: "https://quarkus.io/guides/logging"

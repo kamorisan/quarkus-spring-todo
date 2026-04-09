@@ -1,0 +1,60 @@
+- ruleID: "springboot-to-quarkus-java-springbootapplication-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect Spring Boot @SpringBootApplication annotation"
+  customVariables: []
+  when:
+    java.referenced:
+      location: ANNOTATION
+      pattern: org.springframework.boot.autoconfigure.SpringBootApplication
+  message: |-
+    Spring Boot @SpringBootApplication annotation detected.
+
+    Quarkus does not require a main class or entry point:
+    - Quarkus Arc automatically scans and registers CDI beans
+    - Application lifecycle is managed by Quarkus runtime
+    - quarkus-maven-plugin generates the entry point automatically
+
+    This class can typically be removed ONLY IF it contains no other business logic or bean definitions.
+
+    IMPORTANT: If this class contains @Bean methods, @Configuration, or other business logic, migrate those to separate @ApplicationScoped classes before removing this file.
+
+    See comparison.md section 3 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "main"
+    - "application"
+  links:
+    - title: "Quarkus CDI Reference"
+      url: "https://quarkus.io/guides/cdi-reference"
+
+- ruleID: "springboot-to-quarkus-java-springapplication-run-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=core"
+    - "filetype=java"
+  category: optional
+  effort: 1
+  description: "Detect SpringApplication.run() method call"
+  customVariables: []
+  when:
+    java.referenced:
+      pattern: org.springframework.boot.SpringApplication
+  message: |-
+    Spring Boot SpringApplication.run method call detected.
+
+    Quarkus does not require such an entry point. The main class with @SpringBootApplication annotation can be removed entirely.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "main"
+  links:
+    - title: "Quarkus Lifecycle"
+      url: "https://quarkus.io/guides/lifecycle"

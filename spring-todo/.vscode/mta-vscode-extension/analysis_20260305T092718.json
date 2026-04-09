@@ -1,0 +1,53 @@
+[
+  {
+    "name": "cloud-readiness",
+    "description": "This ruleset detects logging configurations that may be problematic when migrating an application to a cloud environment.",
+    "violations": {
+      "localhost-jdbc-00002": {
+        "description": "Local JDBC Calls",
+        "category": "mandatory",
+        "labels": [
+          "konveyor.io/target=cloud-readiness",
+          "konveyor.io/source",
+          "localhost"
+        ],
+        "incidents": [
+          {
+            "uri": "file:///Users/kamori/vscode/customer/subaru/spring-todo/src/main/resources/application.properties",
+            "message": "The app is trying to access local resource by JDBC, please try to migrate the resource to cloud",
+            "lineNumber": 742,
+            "variables": {
+              "matchingText": "postgresql"
+            }
+          }
+        ]
+      }
+    },
+    "unmatched": [
+      "local-storage-00004",
+      "local-storage-00003",
+      "local-storage-00002",
+      "local-storage-00006",
+      "local-storage-00005",
+      "localhost-http-00001",
+      "localhost-ws-00003",
+      "jni-native-code-00000",
+      "jni-native-code-00001",
+      "local-storage-00001"
+    ],
+    "skipped": [
+      "java-corba-00000",
+      "java-rmi-00000",
+      "java-rpc-00000",
+      "jca-00000",
+      "logging-0000",
+      "logging-0001",
+      "mail-00000",
+      "session-00000",
+      "session-00001",
+      "socket-communication-00000",
+      "socket-communication-00001"
+    ],
+    "activeProfileName": "MTA DEMO"
+  }
+]

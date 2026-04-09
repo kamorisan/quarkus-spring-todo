@@ -1,0 +1,115 @@
+- ruleID: "springboot-to-quarkus-data-jparepository-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=data"
+    - "filetype=java"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 5
+  description: "Detect Spring Data JPA JpaRepository interface inheritance"
+  customVariables: []
+  when:
+    java.referenced:
+      location: INHERITANCE
+      pattern: org.springframework.data.jpa.repository.JpaRepository
+  message: |-
+    Spring Data JPA JpaRepository interface inheritance detected.
+
+    Quarkus does not provide Spring Data JPA high-level abstractions by default.
+
+    Recommended migration approaches:
+    1. EntityManager-based implementation:
+       - Convert from interface to class
+       - Add @ApplicationScoped annotation
+       - Manually implement save, findById, findAll, delete methods
+       - Use Criteria API for dynamic queries
+
+    2. Quarkus Panache (optional):
+       - Consider PanacheRepository or PanacheEntity for Spring Data-like API
+
+    Design review needed especially if using:
+    - Derived query methods (findByTitle, findByCompletedTrue, etc.)
+    - Specification for dynamic queries
+    - Pageable and Sort for pagination
+    - Custom query methods
+
+    See comparison.md section 5 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "data"
+    - "jpa"
+    - "repository"
+  links:
+    - title: "Quarkus Hibernate ORM Guide"
+      url: "https://quarkus.io/guides/hibernate-orm"
+    - title: "Quarkus Panache Guide"
+      url: "https://quarkus.io/guides/hibernate-orm-panache"
+
+- ruleID: "springboot-to-quarkus-data-crudrepository-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=data"
+    - "filetype=java"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 5
+  description: "Detect Spring Data CrudRepository interface inheritance"
+  customVariables: []
+  when:
+    java.referenced:
+      location: INHERITANCE
+      pattern: org.springframework.data.repository.CrudRepository
+  message: |-
+    Spring Data CrudRepository interface inheritance detected.
+
+    Quarkus does not provide Spring Data abstractions by default.
+
+    Same migration approaches as JpaRepository:
+    1. EntityManager-based class implementation
+    2. Quarkus Panache PanacheRepository (optional)
+
+    See comparison.md section 5 for details.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "data"
+    - "repository"
+  links:
+    - title: "Quarkus Hibernate ORM Guide"
+      url: "https://quarkus.io/guides/hibernate-orm"
+    - title: "Quarkus Panache Guide"
+      url: "https://quarkus.io/guides/hibernate-orm-panache"
+
+- ruleID: "springboot-to-quarkus-data-paging-and-sorting-repository-001"
+  labels:
+    - "konveyor.io/source=springboot"
+    - "konveyor.io/target=quarkus"
+    - "migration-rule-category=data"
+    - "filetype=java"
+    - "migration-rule-severity=high"
+  category: mandatory
+  effort: 5
+  description: "Detect Spring Data PagingAndSortingRepository interface inheritance"
+  customVariables: []
+  when:
+    java.referenced:
+      location: INHERITANCE
+      pattern: org.springframework.data.repository.PagingAndSortingRepository
+  message: |-
+    Spring Data PagingAndSortingRepository interface inheritance detected.
+
+    Quarkus uses EntityManager's setFirstResult and setMaxResults for pagination.
+
+    Same migration approach as JpaRepository is required.
+  tag:
+    - "springboot"
+    - "quarkus"
+    - "data"
+    - "repository"
+    - "paging"
+  links:
+    - title: "Quarkus Hibernate ORM Guide"
+      url: "https://quarkus.io/guides/hibernate-orm"
